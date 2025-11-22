@@ -1,0 +1,32 @@
+<!doctype html><html lang='en'>
+<head><meta charset='utf-8'><title>Movie Ticket</title>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css' rel='stylesheet'>
+<link href='/css/styles.css' rel='stylesheet'></head>
+<body><div class='container py-5'><h1>Buy Movie Ticket</h1>
+<div class='card'><div class='card-body'>
+<h3 id='movie-title'>The Great Adventure</h3>
+<p>Duration: 2h 15m • Rating: PG-13</p>
+<label>Tickets</label><input id='quantity' type='number' min='1' value='1'>
+<p class='fw-bold mt-2'>Price: $29.99</p>
+<button id='buy-button' class='btn btn-primary mt-3'>Buy with Stripe</button>
+<div id='msg' class='mt-3 text-danger'></div>
+</div></div></div>
+<script>
+const unitAmount=2999;
+document.getElementById('buy-button').addEventListener('click', async()=>{
+  const qty=parseInt(document.getElementById('quantity').value||'1',10);
+  const movieTitle=document.getElementById('movie-title').innerText;
+  const msg=document.getElementById('msg'); msg.textContent='';
+  try{
+    const resp=await fetch('/api/create-checkout-session',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({movieTitle, quantity:qty, unit_amount:unitAmount})
+    });
+    const data=await resp.json();
+    if(data.url) window.location.href=data.url;
+    else msg.textContent='Checkout failed';
+  }catch(e){ msg.textContent='Network error'; }
+});
+</script></body></html>
